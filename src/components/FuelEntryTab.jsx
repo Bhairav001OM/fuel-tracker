@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { supabase, CURRENCY } from '../lib/supabase';
-import { CheckCircle2, Droplets, Gauge, IndianRupee } from 'lucide-react';
+import { CheckCircle2, Droplets, Fuel, Gauge, IndianRupee } from 'lucide-react';
 
 export default function FuelEntryTab({ user, vehicle, latestOdometer, onEntryAdded }) {
   const [liters, setLiters] = useState('');
   const [rate, setRate] = useState('');
   const [odometer, setOdometer] = useState('');
+  const [isFullTank, setIsFullTank] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [savedToast, setSavedToast] = useState(false);
@@ -33,6 +34,7 @@ export default function FuelEntryTab({ user, vehicle, latestOdometer, onEntryAdd
         rate: parsedRate,
         total_spend: Number(totalSpend.toFixed(2)),
         odometer: parsedOdo,
+        is_full_tank: isFullTank,
         entry_date: new Date().toISOString(),
       },
     ]);
@@ -44,9 +46,11 @@ export default function FuelEntryTab({ user, vehicle, latestOdometer, onEntryAdd
       return;
     }
 
+    if (navigator.vibrate) navigator.vibrate([15, 30, 15]);
     setLiters('');
     setRate('');
     setOdometer('');
+    setIsFullTank(false);
     setSavedToast(true);
     setTimeout(() => setSavedToast(false), 2500);
     onEntryAdded();
@@ -140,6 +144,42 @@ export default function FuelEntryTab({ user, vehicle, latestOdometer, onEntryAdd
           />
         </div>
 
+        {/* Full Tank Toggle */}
+        <button
+          type="button"
+          onClick={() => setIsFullTank((prev) => !prev)}
+          className={`w-full p-3.5 rounded-2xl border flex items-center justify-between text-left ${
+            isFullTank
+              ? 'bg-emerald-500/15 border-emerald-500/40'
+              : 'bg-slate-900/70 border-slate-700'
+          }`}
+        >
+          <div className="flex items-center gap-2.5">
+            <Fuel
+              className={`w-4 h-4 ${
+                isFullTank ? 'text-emerald-400' : 'text-slate-400'
+              }`}
+            />
+            <div>
+              <p className="text-sm font-semibold text-white">Filled to Full Tank</p>
+              <p className="text-[11px] text-slate-400">
+                Resets tank gauge to {vehicle.tank_capacity} L for accuracy
+              </p>
+            </div>
+          </div>
+          <div
+            className={`w-11 h-6 rounded-full p-0.5 transition-colors ${
+              isFullTank ? 'bg-emerald-500' : 'bg-slate-700'
+            }`}
+          >
+            <div
+              className={`w-5 h-5 rounded-full bg-white transition-transform ${
+                isFullTank ? 'translate-x-5' : 'translate-x-0'
+              }`}
+            />
+          </div>
+        </button>
+
         {error && (
           <p className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 p-3 rounded-xl">
             {error}
@@ -149,14 +189,14 @@ export default function FuelEntryTab({ user, vehicle, latestOdometer, onEntryAdd
         <button
           type="submit"
           disabled={saving}
-          className="w-full min-h-[54px] bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] transition text-slate-950 font-bold text-base rounded-2xl shadow-lg shadow-emerald-500/20 disabled:opacity-50"
+          className="w-full min-h-[54px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-base rounded-2xl shadow-lg shadow-emerald-500/20 disabled:opacity-50"
         >
           {saving ? 'Saving Entry...' : 'Save Fuel Entry'}
         </button>
       </form>
 
       {savedToast && (
-        <div className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-sm font-medium">
+        <div className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-sm font-medium animate-spring-in">
           <CheckCircle2 className="w-4 h-4" />
           Fuel entry saved!
         </div>

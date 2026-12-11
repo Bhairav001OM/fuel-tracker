@@ -1,21 +1,89 @@
+import { useState } from 'react';
 import { CURRENCY } from '../lib/supabase';
-import { Droplets, Gauge, Route, Wallet } from 'lucide-react';
+import { calculateFuelStats } from '../lib/fuelMath';
+import { Droplets, Fuel, Gauge, Route, Wallet } from 'lucide-react';
 
 export default function StatsTab({ vehicle, entries }) {
-  const initialOdo = Number(vehicle.initial_odometer) || 0;
-  const latestOdo =
-    entries.length > 0
-      ? Math.max(...entries.map((e) => Number(e.odometer)))
-      : initialOdo;
+  const [liveOdo, setLiveOdo] = useState('');
 
-  const totalDistance = Math.max(0, latestOdo - initialOdo);
-  const totalFuel = entries.reduce((sum, e) => sum + Number(e.liters), 0);
-  const totalSpend = entries.reduce((sum, e) => sum + Number(e.total_spend), 0);
-  const overallMileage = totalFuel > 0 ? totalDistance / totalFuel : 0;
-  const costPerKm = totalDistance > 0 ? totalSpend / totalDistance : 0;
+  const {
+    initialOdo,
+    latestOdo,
+    totalDistance,
+    totalFuel,
+    totalSpend,
+    overallMileage,
+    costPerKm,
+    fuelInTank,
+    tankPercent,
+    estimatedRange,
+  } = calculateFuelStats(vehicle, entries, liveOdo);
+
+  const barColor =
+    tankPercent > 40
+      ? 'bg-emerald-500'
+      : tankPercent > 20
+      ? 'bg-amber-400'
+      : 'bg-rose-500';
 
   return (
     <div className="space-y-4">
+      {/* Estimated Fuel Tank Gauge Card */}
+      <div className="rounded-3xl bg-slate-800/80 border border-slate-700/80 p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 flex items-center justify-center">
+              <Fuel className="w-5 h-5 text-emerald-400" />
+            </div>
+            <div>
+              <p className="text-xs text-slate-400">Est. Fuel Remaining</p>
+              <p className="text-xl font-extrabold text-white tabular-nums">
+                {fuelInTank.toFixed(1)}{' '}
+                <span className="text-xs font-medium text-slate-400">
+                  / {vehicle.tank_capacity} L
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <div className="text-right">
+            <p className="text-xs text-slate-400">Est. Range</p>
+            <p className="text-lg font-bold text-emerald-400 tabular-nums">
+              ~{Math.round(estimatedRange)} km
+            </p>
+          </div>
+        </div>
+
+        {/* Visual Tank Progress Bar */}
+        <div className="w-full h-3.5 rounded-full bg-slate-900 overflow-hidden border border-slate-700/70">
+          <div
+            className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+            style={{ width: `${tankPercent}%` }}
+          />
+        </div>
+
+        {/* Quick Live Odometer Check */}
+        <div className="pt-1 flex items-center gap-2">
+          <input
+            type="number"
+            inputMode="decimal"
+            placeholder={`Current odo (> ${latestOdo}) for live check`}
+            value={liveOdo}
+            onChange={(e) => setLiveOdo(e.target.value)}
+            className="w-full min-h-[42px] px-3.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+          />
+          {liveOdo && (
+            <button
+              type="button"
+              onClick={() => setLiveOdo('')}
+              className="px-3 min-h-[42px] rounded-xl bg-slate-700 text-xs font-semibold text-slate-200"
+            >
+              Reset
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* Primary Highlight Card: Overall Mileage */}
       <div className="rounded-3xl bg-gradient-to-br from-emerald-500/25 via-slate-800 to-slate-800 border border-emerald-500/30 p-6 text-center">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-semibold mb-2">
