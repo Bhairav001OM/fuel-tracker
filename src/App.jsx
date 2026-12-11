@@ -134,30 +134,32 @@ export default function App() {
 
       {/* Main Scrollable Viewport */}
       <main className="flex-1 overflow-y-auto px-4 pt-4 pb-24">
-        {activeTab === 'fuel' && (
-          <FuelEntryTab
-            user={session.user}
-            vehicle={vehicle}
-            latestOdometer={latestOdometer}
-            onEntryAdded={() => fetchUserData(session.user.id)}
-          />
-        )}
-        {activeTab === 'history' && (
-          <HistoryTab
-            entries={entries}
-            onChanged={() => fetchUserData(session.user.id)}
-          />
-        )}
-        {activeTab === 'stats' && (
-          <StatsTab vehicle={vehicle} entries={entries} />
-        )}
-        {activeTab === 'profile' && (
-          <ProfileTab
-            user={session.user}
-            vehicle={vehicle}
-            onUpdated={(updated) => setVehicle(updated)}
-          />
-        )}
+        <div key={activeTab} className="animate-spring-in">
+          {activeTab === 'fuel' && (
+            <FuelEntryTab
+              user={session.user}
+              vehicle={vehicle}
+              latestOdometer={latestOdometer}
+              onEntryAdded={() => fetchUserData(session.user.id)}
+            />
+          )}
+          {activeTab === 'history' && (
+            <HistoryTab
+              entries={entries}
+              onChanged={() => fetchUserData(session.user.id)}
+            />
+          )}
+          {activeTab === 'stats' && (
+            <StatsTab vehicle={vehicle} entries={entries} />
+          )}
+          {activeTab === 'profile' && (
+            <ProfileTab
+              user={session.user}
+              vehicle={vehicle}
+              onUpdated={(updated) => setVehicle(updated)}
+            />
+          )}
+        </div>
       </main>
 
       {/* Native-style Bottom Navigation */}
