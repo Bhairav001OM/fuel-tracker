@@ -35,7 +35,9 @@ export function calculateFuelStats(vehicle, entries, liveOdometer = null) {
       fuelInTank = Math.max(0, fuelInTank - dist / overallMileage);
     }
 
-    if (entry.is_full_tank) {
+    if (entry.is_empty_tank) {
+      fuelInTank = 0;
+    } else if (entry.is_full_tank) {
       fuelInTank = tankCapacity;
     } else {
       fuelInTank = Math.min(tankCapacity, fuelInTank + Number(entry.liters));
